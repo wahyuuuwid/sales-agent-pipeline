@@ -1,0 +1,41 @@
+{
+  "name": "sales-agent-pipeline",
+  "version": "1.0.0",
+  "description": "Autonomous AI Agent for Prospect Outreach & Vectra Site Generation",
+  "type": "module",
+  "scripts": {
+    "start": "tsx src/index.ts",
+    "bot": "tsx src/cli.ts start",
+    "import": "tsx src/cli.ts import",
+    "status": "tsx src/cli.ts status",
+    "dry-run": "tsx src/cli.ts dry-run",
+    "process-now": "tsx src/cli.ts process-now",
+    "test-gemini": "tsx src/cli.ts test-gemini",
+    "auth-wa": "tsx src/cli.ts auth-wa",
+    "simulate-chat": "tsx src/cli.ts simulate-chat",
+    "chats": "tsx src/cli.ts chats",
+    "sync-db": "tsx src/syncSupabase.ts",
+    "build": "tsc"
+  },
+  "dependencies": {
+    "@google/generative-ai": "^0.24.1",
+    "@supabase/supabase-js": "^2.112.4",
+    "@whiskeysockets/baileys": "^7.0.0-rc.9",
+    "dotenv": "^16.4.7",
+    "node-cron": "^3.0.3",
+    "papaparse": "^5.5.3",
+    "picocolors": "^1.1.1",
+    "pino": "^9.6.0",
+    "pino-pretty": "^13.0.0",
+    "puppeteer-core": "^25.9.0",
+    "qrcode-terminal": "^0.12.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.5",
+    "@types/node-cron": "^3.0.11",
+    "@types/papaparse": "^5.3.15",
+    "@types/qrcode-terminal": "^0.12.2",
+    "tsx": "^4.19.3",
+    "typescript": "^5.7.3"
+  }
+}

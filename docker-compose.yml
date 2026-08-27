@@ -1,0 +1,19 @@
+version: '3.8'
+
+services:
+  sales-agent:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: sales-agent-pipeline
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      # Sesi WhatsApp tersimpan permanen di host VPS
+      - ./auth_info_baileys:/app/auth_info_baileys
+      # Data prospek, log harian, dan antrean tersimpan permanen di host VPS
+      - ./data:/app/data
+    tty: true
+    stdin_open: true
+

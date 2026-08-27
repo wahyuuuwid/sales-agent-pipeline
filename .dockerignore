@@ -1,0 +1,12 @@
+node_modules
+dist
+npm-debug.log
+yarn-error.log
+.git
+.gitignore
+.env
+.env.local
+Dockerfile
+docker-compose.yml
+auth_info_baileys
+
