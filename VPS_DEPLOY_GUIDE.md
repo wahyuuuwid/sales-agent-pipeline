@@ -21,13 +21,10 @@ Panduan langkah demi langkah deployment **Sales Agent Pipeline** secara langsung
 sudo apt update && sudo apt upgrade -y
 
 # 2. Install Node.js v20 (LTS) via NVM
-# 2. Install Node.js v22 (LTS) via NVM
 curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.7/install.sh | bash
 source ~/.bashrc
 nvm install 20
 nvm use 20
-nvm install 22
-nvm use 22
 
 # 3. Install Git, TSX, & PM2 (Process Manager)
 sudo apt install -y git
