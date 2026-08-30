@@ -3,6 +3,7 @@ import makeWASocket, {
   DisconnectReason,
   WASocket,
   fetchLatestBaileysVersion,
+  Browsers,
 } from '@whiskeysockets/baileys';
 import qrcode from 'qrcode-terminal';
 import pino from 'pino';
@@ -12,13 +13,58 @@ import { AUTH_DIR } from './config.js';
 let sock: WASocket | null = null;
 let isConnected = false;
 let isConnecting = false;
+let latestQrCode: string | null = null;
+const statusListeners = new Set<(status: { isConnected: boolean; isConnecting: boolean; qr: string | null }) => void>();
 
 function sleep(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+function notifyListeners() {
+  const status = {
+    isConnected,
+    isConnecting,
+    qr: latestQrCode,
+  };
+  statusListeners.forEach((fn) => {
+    try {
+      fn(status);
+    } catch {}
+  });
+}
+
+export function subscribeWhatsAppStatus(fn: (status: { isConnected: boolean; isConnecting: boolean; qr: string | null }) => void): () => void {
+  statusListeners.add(fn);
+  fn({ isConnected, isConnecting, qr: latestQrCode });
+  return () => statusListeners.delete(fn);
+}
+
+export function getWhatsAppStatus(): { isConnected: boolean; isConnecting: boolean; qr: string | null } {
+  return {
+    isConnected,
+    isConnecting,
+    qr: latestQrCode,
+  };
+}
+
 export function isWhatsAppConnected(): boolean {
   return isConnected && sock !== null;
+}
+
+export async function disconnectWhatsApp(): Promise<void> {
+  if (sock) {
+    try {
+      await sock.logout();
+    } catch {}
+    try {
+      sock.end(undefined);
+    } catch {}
+    sock = null;
+  }
+  isConnected = false;
+  isConnecting = false;
+  latestQrCode = null;
+  notifyListeners();
 }
 
 export async function initWhatsAppClient(onQrReady?: (qr: string) => void): Promise<WASocket> {
@@ -36,13 +82,18 @@ export async function initWhatsAppClient(onQrReady?: (qr: string) => void): Prom
   const logger = pino({ level: 'silent' });
 
   isConnecting = true;
+  notifyListeners();
 
   sock = makeWASocket({
     version,
     auth: state,
     logger,
+    browser: Browsers.macOS('Desktop'),
+    syncFullHistory: false,
     printQRInTerminal: false,
     generateHighQualityLinkPreview: true,
+    markOnlineOnConnect: false,
+    connectTimeoutMs: 60000,
   });
 
   sock.ev.on('creds.update', saveCreds);
@@ -86,6 +137,7 @@ export async function initWhatsAppClient(onQrReady?: (qr: string) => void): Prom
     const { connection, lastDisconnect, qr } = update;
 
     if (qr) {
+      latestQrCode = qr;
       console.log('\n======================================================');
       console.log('📱 SCAN QR CODE DENGAN WHATSAPP UNTUK LOGIN BOT:');
       console.log('======================================================\n');
@@ -93,6 +145,7 @@ export async function initWhatsAppClient(onQrReady?: (qr: string) => void): Prom
       if (onQrReady) {
         onQrReady(qr);
       }
+      notifyListeners();
     }
 
     if (connection === 'close') {
@@ -101,13 +154,16 @@ export async function initWhatsAppClient(onQrReady?: (qr: string) => void): Prom
       isConnected = false;
       isConnecting = false;
       console.log('⚠️ Koneksi WhatsApp terputus. Reconnect:', shouldReconnect);
+      notifyListeners();
       if (shouldReconnect) {
         setTimeout(() => initWhatsAppClient(onQrReady), 5000);
       }
     } else if (connection === 'open') {
       isConnected = true;
       isConnecting = false;
+      latestQrCode = null;
       console.log('✅ WhatsApp Bot Berhasil Terhubung & Siap Mengirim Pesan!');
+      notifyListeners();
     }
   });
 
@@ -159,4 +215,5 @@ export async function sendWhatsAppMessageWithHumanSimulation(
     };
   }
 }
+
 
