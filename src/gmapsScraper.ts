@@ -106,7 +106,7 @@ export async function scrapeGmapsPhotos(
       imgs.forEach((img) => {
         const src = img.src || img.getAttribute('src') || '';
         if (
-          (src.includes('googleusercontent.com/p/') || src.includes('googleusercontent.com/gps-cs-s/')) &&
+          src.includes('googleusercontent.com/p/') &&
           !src.includes('contrib') && // bukan foto profil user
           !src.includes('=w36-h36') &&
           !src.includes('=w24-h24')
@@ -119,7 +119,7 @@ export async function scrapeGmapsPhotos(
       const elementsWithBg = Array.from(document.querySelectorAll('div, span, button, a'));
       elementsWithBg.forEach((el) => {
         const bg = (el as HTMLElement).style?.backgroundImage || '';
-        const match = bg.match(/url\(["']?(https:\/\/[^"')]+googleusercontent\.com\/[^"')]+)["']?\)/);
+        const match = bg.match(/url\(["']?(https:\/\/[^"')]+googleusercontent\.com\/p\/[^"')]+)["']?\)/);
         if (match && match[1]) {
           const src = match[1];
           if (!src.includes('contrib') && !src.includes('=w36-h36')) {
@@ -136,8 +136,8 @@ export async function scrapeGmapsPhotos(
     const seenIds = new Set<string>();
 
     for (const rawUrl of rawImageUrls) {
-      // Ambil id foto unik (misal /p/AF1Qip... atau /gps-cs-s/...)
-      const idMatch = rawUrl.match(/(?:googleusercontent\.com\/)(?:p\/|gps-cs-s\/)([^=/]+)/);
+      // Ambil id foto unik (/p/AF1Qip...)
+      const idMatch = rawUrl.match(/(?:googleusercontent\.com\/p\/)([^=/]+)/);
       const photoId = idMatch ? idMatch[1] : rawUrl.split('=')[0];
 
       if (!seenIds.has(photoId)) {

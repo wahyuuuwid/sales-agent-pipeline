@@ -127,6 +127,23 @@ export function getNextPendingQueue(limit: number, session?: SessionType): Queue
   return selected;
 }
 
+export function getQueueItem(id: string): QueueItem | undefined {
+  const queue = getAllQueue();
+  return queue.find((q) => q.id === id);
+}
+
+export function deleteQueueItem(id: string): boolean {
+  const queue = getAllQueue();
+  const next = queue.filter((q) => q.id !== id);
+  if (next.length !== queue.length) {
+    saveQueue(next);
+    return true;
+  }
+  return false;
+}
+
+
+
 /* ──────────────── DAILY LOGS & QUOTA ──────────────── */
 
 export function getAllDailyLogs(): Record<string, DailyLog> {
@@ -218,4 +235,23 @@ export function getPipelineStats(): PipelineStats {
     activeConversations: convos.length,
   };
 }
+
+/* ──────────────── BULK DELETE & RESET ──────────────── */
+
+export function clearAllLeads(): void {
+  writeJsonFile(LEADS_FILE, {});
+  writeJsonFile(QUEUE_FILE, []);
+}
+
+export function clearAllQueue(): void {
+  writeJsonFile(QUEUE_FILE, []);
+}
+
+export function resetEntireDatabase(): void {
+  writeJsonFile(LEADS_FILE, {});
+  writeJsonFile(QUEUE_FILE, []);
+  writeJsonFile(CONVERSATIONS_FILE, {});
+  writeJsonFile(DAILY_LOGS_FILE, {});
+}
+
 
