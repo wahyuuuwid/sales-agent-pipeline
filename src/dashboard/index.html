@@ -1,0 +1,2023 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Neuvicode AI | Sales Agent Pipeline Dashboard</title>
+  
+  <!-- Google Fonts: Inter & Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Outfit', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              400: '#818cf8',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            },
+            surface: {
+              950: '#090d16',
+              900: '#0f172a',
+              850: '#131d33',
+              800: '#1e293b',
+              750: '#25334a',
+              700: '#334155',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    /* Glassmorphism & Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.6);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(79, 70, 229, 0.3);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(79, 70, 229, 0.6);
+    }
+
+    .glass-card {
+      background: rgba(19, 29, 51, 0.7);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .glass-card-hover {
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .glass-card-hover:hover {
+      border-color: rgba(99, 102, 241, 0.35);
+      box-shadow: 0 10px 25px -5px rgba(99, 102, 241, 0.12);
+      transform: translateY(-2px);
+    }
+    .gradient-text {
+      background: linear-gradient(135deg, #a5b4fc 0%, #6366f1 50%, #c084fc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .glow-dot {
+      box-shadow: 0 0 10px currentColor;
+    }
+    .chat-bubble-bot {
+      background: linear-gradient(135deg, #1e293b 0%, #1e1b4b 100%);
+      border: 1px solid rgba(99, 102, 241, 0.25);
+    }
+    .chat-bubble-user {
+      background: linear-gradient(135deg, #064e3b 0%, #065f46 100%);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+  </style>
+</head>
+<body class="bg-surface-950 text-slate-100 min-h-screen font-sans antialiased selection:bg-brand-500 selection:text-white flex overflow-hidden">
+
+  <!-- ================= SIDEBAR NAVIGATION ================= -->
+  <aside class="w-64 bg-surface-900 border-r border-slate-800/80 flex flex-col justify-between flex-shrink-0 z-30 transition-all duration-300 select-none">
+    <div>
+      <!-- Brand Logo -->
+      <div class="h-16 px-6 flex items-center gap-3 border-b border-slate-800/80">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-brand-600 to-indigo-400 flex items-center justify-center shadow-lg shadow-brand-500/25">
+          <i data-lucide="bot" class="w-5 h-5 text-white"></i>
+        </div>
+        <div>
+          <h1 class="font-display font-bold text-base tracking-wide text-white">Neuvicode AI</h1>
+          <p class="text-[11px] text-indigo-300/70 font-medium">Sales Agent Pipeline</p>
+        </div>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="p-3 space-y-1.5 mt-2">
+        <button onclick="switchTab('overview')" id="nav-overview" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-white bg-brand-600 shadow-md shadow-brand-600/20">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+          <span>Overview</span>
+        </button>
+
+        <button onclick="switchTab('queue')" id="nav-queue" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-400 hover:text-slate-200 hover:bg-surface-800/60">
+          <i data-lucide="list-todo" class="w-4 h-4"></i>
+          <span>Pipeline & Antrian</span>
+          <span id="badge-queue-count" class="ml-auto text-xs px-2 py-0.5 rounded-full bg-surface-750 text-indigo-300 font-semibold">0</span>
+        </button>
+
+        <button onclick="switchTab('inbox')" id="nav-inbox" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-400 hover:text-slate-200 hover:bg-surface-800/60">
+          <i data-lucide="message-square" class="w-4 h-4"></i>
+          <span>AI Marketing CRM</span>
+          <span id="badge-convo-count" class="ml-auto text-xs px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 font-semibold">0</span>
+        </button>
+
+        <button onclick="switchTab('leads')" id="nav-leads" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-400 hover:text-slate-200 hover:bg-surface-800/60">
+          <i data-lucide="users" class="w-4 h-4"></i>
+          <span>Database Prospek</span>
+          <span id="badge-leads-count" class="ml-auto text-xs px-2 py-0.5 rounded-full bg-surface-750 text-slate-400 font-semibold">0</span>
+        </button>
+
+        <button onclick="switchTab('sites')" id="nav-sites" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-400 hover:text-slate-200 hover:bg-surface-800/60">
+          <i data-lucide="globe" class="w-4 h-4"></i>
+          <span>Galeri Website Vectra</span>
+        </button>
+
+        <button onclick="switchTab('whatsapp')" id="nav-whatsapp" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-400 hover:text-slate-200 hover:bg-surface-800/60">
+          <i data-lucide="smartphone" class="w-4 h-4"></i>
+          <span>WhatsApp Gateway</span>
+          <span id="badge-wa-status-dot" class="ml-auto w-2.5 h-2.5 rounded-full bg-amber-500 glow-dot"></span>
+        </button>
+
+        <button onclick="switchTab('settings')" id="nav-settings" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-400 hover:text-slate-200 hover:bg-surface-800/60">
+          <i data-lucide="settings" class="w-4 h-4"></i>
+          <span>Pengaturan Bot</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Bottom Status Card -->
+    <div class="p-4 border-t border-slate-800/80">
+      <div class="glass-card p-3 rounded-xl space-y-2">
+        <div class="flex items-center justify-between text-xs">
+          <span class="text-slate-400 font-medium">Status WhatsApp</span>
+          <span id="sidebar-wa-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-400 flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+            Disconnect
+          </span>
+        </div>
+        <div class="flex items-center justify-between text-xs">
+          <span class="text-slate-400 font-medium">Scheduler Daemon</span>
+          <span id="sidebar-scheduler-badge" class="text-emerald-400 font-semibold text-[11px]">Aktif</span>
+        </div>
+        <div class="pt-1">
+          <div class="flex justify-between text-[11px] text-slate-400 mb-1">
+            <span>Kuota Hari Ini</span>
+            <span id="sidebar-quota-text" class="font-bold text-white">0/10</span>
+          </div>
+          <div class="w-full bg-surface-900 rounded-full h-1.5 overflow-hidden">
+            <div id="sidebar-quota-bar" class="bg-gradient-to-r from-brand-500 to-emerald-400 h-1.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ================= MAIN CONTENT WRAPPER ================= -->
+  <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+    
+    <!-- TOP HEADER BAR -->
+    <header class="h-16 px-6 bg-surface-900/80 backdrop-blur-md border-b border-slate-800/80 flex items-center justify-between flex-shrink-0 z-20">
+      <!-- Title / Breadcrumb -->
+      <div class="flex items-center gap-3">
+        <h2 id="page-title" class="text-lg font-bold font-display text-white">Dashboard Overview</h2>
+        <span id="mode-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-500/10 border border-indigo-500/30 text-indigo-300 flex items-center gap-1.5">
+          <i data-lucide="zap" class="w-3 h-3 text-indigo-400"></i>
+          Autonomous Mode
+        </span>
+      </div>
+
+      <!-- Header Action Controls -->
+      <div class="flex items-center gap-3">
+        <!-- Live SSE indicator -->
+        <div id="sse-indicator" class="flex items-center gap-1.5 text-xs text-emerald-400 font-medium px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/20">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 glow-dot animate-pulse"></span>
+          <span>Live Sync</span>
+        </div>
+
+        <!-- Quick Trigger Batch Dropdown/Button -->
+        <div class="relative inline-block text-left">
+          <button onclick="toggleQuickBatchModal()" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-500 hover:to-indigo-500 text-white text-xs font-semibold shadow-md shadow-brand-500/20 flex items-center gap-2 transition-all">
+            <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i>
+            <span>Eksekusi Sesi</span>
+          </button>
+        </div>
+
+        <!-- QR Code Quick Button -->
+        <button onclick="openWaModal()" class="p-2 rounded-xl bg-surface-800 hover:bg-surface-750 text-slate-300 hover:text-white border border-slate-700/60 transition-all" title="WhatsApp QR Code">
+          <i data-lucide="qr-code" class="w-4 h-4"></i>
+        </button>
+
+        <!-- Refresh Data Button -->
+        <button onclick="fetchInitialData()" class="p-2 rounded-xl bg-surface-800 hover:bg-surface-750 text-slate-300 hover:text-white border border-slate-700/60 transition-all" title="Refresh Data">
+          <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- CONTENT BODY (SCROLLABLE) -->
+    <main class="flex-1 overflow-y-auto p-6 space-y-6">
+      
+      <!-- ================= 1. TAB: OVERVIEW ================= -->
+      <section id="tab-overview" class="space-y-6">
+        
+        <!-- TOP KPI METRIC CARDS -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- Total Leads -->
+          <div class="glass-card glass-card-hover p-5 rounded-2xl relative overflow-hidden">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-slate-400">Total Prospek</span>
+              <div class="w-9 h-9 rounded-xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center">
+                <i data-lucide="users" class="w-5 h-5"></i>
+              </div>
+            </div>
+            <div class="mt-3">
+              <span id="kpi-total-leads" class="text-2xl font-extrabold font-display text-white">0</span>
+              <p class="text-[11px] text-slate-400 mt-0.5">Prospek terdaftar di DB</p>
+            </div>
+          </div>
+
+          <!-- Queue Pending -->
+          <div class="glass-card glass-card-hover p-5 rounded-2xl relative overflow-hidden">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-slate-400">Antrian Menunggu</span>
+              <div class="w-9 h-9 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center">
+                <i data-lucide="clock" class="w-5 h-5"></i>
+              </div>
+            </div>
+            <div class="mt-3">
+              <span id="kpi-pending-count" class="text-2xl font-extrabold font-display text-amber-400">0</span>
+              <p class="text-[11px] text-slate-400 mt-0.5">Siap di-generate & dikirim</p>
+            </div>
+          </div>
+
+          <!-- Websites Ready -->
+          <div class="glass-card glass-card-hover p-5 rounded-2xl relative overflow-hidden">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-slate-400">Website Live di Vectra</span>
+              <div class="w-9 h-9 rounded-xl bg-blue-500/10 text-blue-400 flex items-center justify-center">
+                <i data-lucide="globe" class="w-5 h-5"></i>
+              </div>
+            </div>
+            <div class="mt-3">
+              <span id="kpi-ready-count" class="text-2xl font-extrabold font-display text-blue-400">0</span>
+              <p class="text-[11px] text-slate-400 mt-0.5">Preview URL aktif</p>
+            </div>
+          </div>
+
+          <!-- Daily Sent & Quota -->
+          <div class="glass-card glass-card-hover p-5 rounded-2xl relative overflow-hidden">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-slate-400">Terkirim Hari Ini</span>
+              <div class="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center">
+                <i data-lucide="send" class="w-5 h-5"></i>
+              </div>
+            </div>
+            <div class="mt-3">
+              <div class="flex items-baseline gap-1.5">
+                <span id="kpi-today-sent" class="text-2xl font-extrabold font-display text-emerald-400">0</span>
+                <span id="kpi-today-max" class="text-sm font-semibold text-slate-400">/ 10</span>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-0.5">Sisa kuota: <span id="kpi-today-remaining" class="text-white font-semibold">10</span> pesan</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3 DAILY SESSIONS & FUNNEL PIPELINE -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          
+          <!-- Sesi Harian Cards (2 Cols on lg) -->
+          <div class="lg:col-span-2 glass-card p-6 rounded-2xl space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="font-bold text-base text-white font-display">Jadwal 3 Sesi Pengiriman Harian (WIB)</h3>
+                <p class="text-xs text-slate-400 mt-0.5">Sistem menjaga nomor WhatsApp aman dengan batasan maksimal 10 pesan/hari</p>
+              </div>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-surface-800 text-indigo-300 border border-slate-700">
+                Jeda: 3 - 8 Menit
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2">
+              <!-- Sesi Pagi -->
+              <div class="p-4 rounded-xl bg-surface-850 border border-slate-800 space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-amber-300 flex items-center gap-1.5">
+                    🌅 Sesi Pagi
+                  </span>
+                  <span class="text-[11px] text-slate-400">09:00 WIB</span>
+                </div>
+                <div>
+                  <div class="flex justify-between text-xs mb-1">
+                    <span class="text-slate-400">Target: <strong class="text-white" id="sesi-pagi-target">3</strong> pesan</span>
+                    <span id="sesi-pagi-count" class="font-bold text-amber-400">0/3</span>
+                  </div>
+                  <div class="w-full bg-surface-950 rounded-full h-1.5 overflow-hidden">
+                    <div id="sesi-pagi-bar" class="bg-amber-400 h-1.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+                  </div>
+                </div>
+                <button onclick="triggerBatchSession('pagi')" class="w-full py-1.5 rounded-lg bg-surface-800 hover:bg-surface-750 text-xs font-semibold text-amber-300 border border-amber-500/20 hover:border-amber-500/40 transition-all flex items-center justify-center gap-1.5">
+                  <i data-lucide="play" class="w-3 h-3 fill-current"></i>
+                  Kirim Pagi Ini
+                </button>
+              </div>
+
+              <!-- Sesi Siang -->
+              <div class="p-4 rounded-xl bg-surface-850 border border-slate-800 space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-blue-300 flex items-center gap-1.5">
+                    ☀️ Sesi Siang
+                  </span>
+                  <span class="text-[11px] text-slate-400">13:30 WIB</span>
+                </div>
+                <div>
+                  <div class="flex justify-between text-xs mb-1">
+                    <span class="text-slate-400">Target: <strong class="text-white" id="sesi-siang-target">4</strong> pesan</span>
+                    <span id="sesi-siang-count" class="font-bold text-blue-400">0/4</span>
+                  </div>
+                  <div class="w-full bg-surface-950 rounded-full h-1.5 overflow-hidden">
+                    <div id="sesi-siang-bar" class="bg-blue-400 h-1.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+                  </div>
+                </div>
+                <button onclick="triggerBatchSession('siang')" class="w-full py-1.5 rounded-lg bg-surface-800 hover:bg-surface-750 text-xs font-semibold text-blue-300 border border-blue-500/20 hover:border-blue-500/40 transition-all flex items-center justify-center gap-1.5">
+                  <i data-lucide="play" class="w-3 h-3 fill-current"></i>
+                  Kirim Siang Ini
+                </button>
+              </div>
+
+              <!-- Sesi Malam -->
+              <div class="p-4 rounded-xl bg-surface-850 border border-slate-800 space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-purple-300 flex items-center gap-1.5">
+                    🌙 Sesi Malam
+                  </span>
+                  <span class="text-[11px] text-slate-400">19:00 WIB</span>
+                </div>
+                <div>
+                  <div class="flex justify-between text-xs mb-1">
+                    <span class="text-slate-400">Target: <strong class="text-white" id="sesi-malam-target">3</strong> pesan</span>
+                    <span id="sesi-malam-count" class="font-bold text-purple-400">0/3</span>
+                  </div>
+                  <div class="w-full bg-surface-950 rounded-full h-1.5 overflow-hidden">
+                    <div id="sesi-malam-bar" class="bg-purple-400 h-1.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+                  </div>
+                </div>
+                <button onclick="triggerBatchSession('malam')" class="w-full py-1.5 rounded-lg bg-surface-800 hover:bg-surface-750 text-xs font-semibold text-purple-300 border border-purple-500/20 hover:border-purple-500/40 transition-all flex items-center justify-center gap-1.5">
+                  <i data-lucide="play" class="w-3 h-3 fill-current"></i>
+                  Kirim Malam Ini
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Outreach Stage Funnel Mini Stats -->
+          <div class="glass-card p-6 rounded-2xl flex flex-col justify-between space-y-4">
+            <div>
+              <h3 class="font-bold text-base text-white font-display">Pipeline Funnel AI</h3>
+              <p class="text-xs text-slate-400 mt-0.5">Tahapan interaksi dengan pemilik resto</p>
+            </div>
+
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between text-xs p-2 rounded-lg bg-surface-850 border border-slate-800">
+                <span class="text-slate-300 flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-indigo-400"></span>
+                  Stage 1: Cold Outreach
+                </span>
+                <span id="funnel-s1-count" class="font-bold text-white">0</span>
+              </div>
+              <div class="flex items-center justify-between text-xs p-2 rounded-lg bg-surface-850 border border-slate-800">
+                <span class="text-slate-300 flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-blue-400"></span>
+                  Stage 2: Preview Dikirim
+                </span>
+                <span id="funnel-s2-count" class="font-bold text-white">0</span>
+              </div>
+              <div class="flex items-center justify-between text-xs p-2 rounded-lg bg-surface-850 border border-slate-800">
+                <span class="text-slate-300 flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                  Stage 4: Ukur Kebutuhan
+                </span>
+                <span id="funnel-s4-count" class="font-bold text-white">0</span>
+              </div>
+              <div class="flex items-center justify-between text-xs p-2 rounded-lg bg-surface-850 border border-slate-800">
+                <span class="text-slate-300 flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                  Stage 5: Closing Pitch
+                </span>
+                <span id="funnel-s5-count" class="font-bold text-white">0</span>
+              </div>
+            </div>
+
+            <button onclick="switchTab('inbox')" class="w-full py-2 rounded-xl bg-brand-600/20 hover:bg-brand-600/30 text-brand-400 hover:text-brand-300 border border-brand-500/30 text-xs font-bold transition-all flex items-center justify-center gap-1.5">
+              <span>Buka Percakapan CRM</span>
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- RECENT ACTIVITY LOGS -->
+        <div class="glass-card p-6 rounded-2xl space-y-4">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <div class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse glow-dot"></div>
+              <h3 class="font-bold text-base text-white font-display">Live Pipeline Stream & Activity Logs</h3>
+            </div>
+            <button onclick="clearUiLogs()" class="text-xs text-slate-400 hover:text-slate-200 transition-all">Clear UI</button>
+          </div>
+
+          <div id="logs-container" class="bg-surface-950/80 rounded-xl p-4 font-mono text-xs max-h-64 overflow-y-auto space-y-2 border border-slate-800/80">
+            <div class="text-slate-500 italic">Menghubungkan ke live log stream...</div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ================= 2. TAB: PIPELINE & QUEUE ================= -->
+      <section id="tab-queue" class="hidden space-y-6">
+        
+        <!-- Controls & Filter Header -->
+        <div class="glass-card p-4 rounded-2xl flex flex-wrap items-center justify-between gap-4">
+          <!-- Status Filter Tabs -->
+          <div class="flex items-center gap-1 bg-surface-900 p-1 rounded-xl border border-slate-800">
+            <button onclick="filterQueue('ALL')" class="queue-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-brand-600 text-white" data-status="ALL">Semua</button>
+            <button onclick="filterQueue('PENDING')" class="queue-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white" data-status="PENDING">Pending</button>
+            <button onclick="filterQueue('SITE_READY')" class="queue-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white" data-status="SITE_READY">Website Ready</button>
+            <button onclick="filterQueue('SENT')" class="queue-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white" data-status="SENT">Terkirim</button>
+            <button onclick="filterQueue('FAILED')" class="queue-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white" data-status="FAILED">Gagal</button>
+          </div>
+
+          <!-- Search & Actions -->
+          <div class="flex items-center gap-3 flex-1 max-w-md">
+            <div class="relative flex-1">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input type="text" id="queue-search-input" oninput="searchQueue(this.value)" placeholder="Cari nama resto, no HP, slug..." class="w-full bg-surface-900 border border-slate-800 rounded-xl pl-9 pr-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-brand-500">
+            </div>
+            
+            <button onclick="openAddLeadModal()" class="px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-semibold flex items-center gap-1.5 transition-all shadow-md shadow-brand-600/20 whitespace-nowrap">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>Tambah Prospek</span>
+            </button>
+
+            <button onclick="confirmClearAllQueue()" class="px-3 py-2 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 text-rose-300 border border-rose-500/30 text-xs font-semibold flex items-center gap-1.5 transition-all whitespace-nowrap">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5 text-rose-400"></i>
+              <span>Kosongkan Antrian</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Queue Table -->
+        <div class="glass-card rounded-2xl overflow-hidden border border-slate-800">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-surface-900/90 text-slate-400 border-b border-slate-800 uppercase tracking-wider text-[10px]">
+                <tr>
+                  <th class="px-4 py-3.5 font-bold">Bisnis / Resto</th>
+                  <th class="px-4 py-3.5 font-bold">Kontak WA</th>
+                  <th class="px-4 py-3.5 font-bold">Template Vectra</th>
+                  <th class="px-4 py-3.5 font-bold">Status</th>
+                  <th class="px-4 py-3.5 font-bold">Website Preview</th>
+                  <th class="px-4 py-3.5 font-bold text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="queue-table-body" class="divide-y divide-slate-800/60">
+                <tr>
+                  <td colspan="6" class="px-4 py-8 text-center text-slate-400">Memuat data antrian...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ================= 3. TAB: AI MARKETING CRM INBOX ================= -->
+      <section id="tab-inbox" class="hidden">
+        
+        <div class="glass-card rounded-2xl overflow-hidden border border-slate-800 grid grid-cols-1 lg:grid-cols-12 h-[calc(100vh-160px)]">
+          
+          <!-- Left: Conversation List (4 cols) -->
+          <div class="lg:col-span-4 border-r border-slate-800 flex flex-col bg-surface-900/50">
+            <!-- Inbox Header -->
+            <div class="p-4 border-b border-slate-800 flex items-center justify-between">
+              <div>
+                <h3 class="font-bold text-sm text-white font-display">Percakapan Aktif</h3>
+                <p class="text-[11px] text-slate-400">Marketing Agent CRM</p>
+              </div>
+              <span id="convo-list-badge" class="px-2 py-0.5 rounded-full text-xs bg-brand-500/20 text-brand-300 font-bold">0</span>
+            </div>
+
+            <!-- Convo Search -->
+            <div class="p-3 border-b border-slate-800/80">
+              <input type="text" id="convo-search-input" oninput="searchConversations(this.value)" placeholder="Cari percakapan..." class="w-full bg-surface-950 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-brand-500">
+            </div>
+
+            <!-- List Container -->
+            <div id="convo-list-container" class="flex-1 overflow-y-auto divide-y divide-slate-800/40">
+              <div class="p-4 text-center text-slate-400 text-xs">Belum ada percakapan aktif.</div>
+            </div>
+          </div>
+
+          <!-- Right: Chat Thread & Simulation Tool (8 cols) -->
+          <div class="lg:col-span-8 flex flex-col bg-surface-950/40">
+            
+            <!-- Chat Header -->
+            <div id="chat-header" class="h-16 px-6 border-b border-slate-800 flex items-center justify-between bg-surface-900/60">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-brand-600 to-indigo-500 flex items-center justify-center font-bold text-white text-sm" id="chat-lead-avatar">
+                  R
+                </div>
+                <div>
+                  <h4 id="chat-lead-name" class="font-bold text-sm text-white">Pilih Percakapan</h4>
+                  <p id="chat-lead-phone" class="text-xs text-slate-400">+62xxxxxxxxxxx</p>
+                </div>
+              </div>
+
+              <!-- Stage Selector & Site Link -->
+              <div class="flex items-center gap-3" id="chat-header-actions" style="display: none;">
+                <a id="chat-site-link" href="#" target="_blank" class="px-3 py-1.5 rounded-lg bg-surface-800 hover:bg-surface-750 text-indigo-300 text-xs font-semibold flex items-center gap-1.5 transition-all">
+                  <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                  <span>Buka Website</span>
+                </a>
+
+                <select id="chat-stage-select" onchange="updateSelectedConversationStage(this.value)" class="bg-surface-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-amber-300 font-bold focus:outline-none focus:border-brand-500">
+                  <option value="STAGE_1_COLD_OUTREACH">Stage 1: Cold Outreach</option>
+                  <option value="STAGE_2_PREVIEW_SENT">Stage 2: Preview Dikirim</option>
+                  <option value="STAGE_4_NEED_MEASURED">Stage 4: Ukur Kebutuhan</option>
+                  <option value="STAGE_5_CLOSING_PITCHED">Stage 5: Closing Pitch</option>
+                  <option value="STAGE_CLOSED_WON">🎉 Deal (Closed Won)</option>
+                  <option value="STAGE_CLOSED_LOST">❌ Batal (Closed Lost)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Messages Timeline -->
+            <div id="chat-messages-container" class="flex-1 p-6 overflow-y-auto space-y-4">
+              <div class="h-full flex flex-col items-center justify-center text-slate-500 space-y-2">
+                <i data-lucide="messages-square" class="w-10 h-10 text-slate-600"></i>
+                <p class="text-xs">Klik salah satu percakapan di sebelah kiri untuk melihat pesan</p>
+              </div>
+            </div>
+
+            <!-- Simulator & Manual Send Input Controls -->
+            <div id="chat-controls-wrapper" class="p-4 border-t border-slate-800 bg-surface-900/80 space-y-3" style="display: none;">
+              
+              <!-- Quick Simulation Bar -->
+              <div class="flex items-center gap-2">
+                <span class="text-[11px] font-bold text-amber-400 flex items-center gap-1">
+                  <i data-lucide="flask-conical" class="w-3.5 h-3.5"></i>
+                  Simulasi Balasan Owner:
+                </span>
+                <button onclick="fillSimulateInput('Boleh mas silahkan kirim contohnya ya')" class="px-2.5 py-1 rounded-md bg-surface-800 hover:bg-surface-750 text-[11px] text-slate-300 border border-slate-700">"Boleh kirim contoh"</button>
+                <button onclick="fillSimulateInput('Keren juga mas, rapi sekali tampilannya')" class="px-2.5 py-1 rounded-md bg-surface-800 hover:bg-surface-750 text-[11px] text-slate-300 border border-slate-700">"Keren juga mas"</button>
+                <button onclick="fillSimulateInput('Kira-kira berapa ya biayanya kalau mau diaktifkan resmi?')" class="px-2.5 py-1 rounded-md bg-surface-800 hover:bg-surface-750 text-[11px] text-slate-300 border border-slate-700">"Berapa biayanya?"</button>
+              </div>
+
+              <!-- Input Area -->
+              <div class="flex gap-2">
+                <input type="text" id="chat-sim-input" placeholder="Ketik pesan seolah-olah Anda adalah Owner resto..." class="flex-1 bg-surface-950 border border-slate-800 rounded-xl px-4 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-500">
+                <button onclick="submitSimulateCustomerReply()" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-semibold text-xs transition-all flex items-center gap-1.5 shadow-md shadow-amber-600/20">
+                  <i data-lucide="bot" class="w-4 h-4"></i>
+                  <span>Test AI Balas</span>
+                </button>
+                <button onclick="submitManualBotMessage()" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-semibold text-xs transition-all flex items-center gap-1.5 shadow-md shadow-brand-600/20">
+                  <i data-lucide="send" class="w-4 h-4"></i>
+                  <span>Kirim Asli</span>
+                </button>
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- ================= 4. TAB: LEADS DATABASE ================= -->
+      <section id="tab-leads" class="hidden space-y-6">
+        
+        <!-- Controls & CSV Import Bar -->
+        <div class="glass-card p-5 rounded-2xl flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h3 class="font-bold text-base text-white font-display">Database Prospek Google Maps</h3>
+            <p class="text-xs text-slate-400 mt-0.5">Kelola data calon pelanggan, import CSV, atau hapus database</p>
+          </div>
+
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <!-- Drag and Drop / File Input -->
+            <label class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-2 cursor-pointer shadow-md shadow-emerald-600/20 transition-all">
+              <i data-lucide="upload" class="w-4 h-4"></i>
+              <span>Upload File CSV</span>
+              <input type="file" id="csv-file-input" accept=".csv" class="hidden" onchange="handleCsvFileUpload(this.files[0])">
+            </label>
+
+            <!-- Import Default CSV -->
+            <button onclick="importDefaultWangonCsv()" class="px-3.5 py-2 rounded-xl bg-surface-800 hover:bg-surface-750 text-indigo-300 border border-indigo-500/30 text-xs font-semibold transition-all">
+              Import CSV Wangon
+            </button>
+
+            <!-- Manual Add -->
+            <button onclick="openAddLeadModal()" class="px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-semibold transition-all">
+              + Tambah Manual
+            </button>
+
+            <!-- Delete All Leads Button -->
+            <button onclick="confirmClearAllLeads()" class="px-3.5 py-2 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 text-rose-300 border border-rose-500/40 text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5 text-rose-400"></i>
+              <span>Hapus Semua Prospek</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Drag & Drop Dropzone Box -->
+        <div id="csv-dropzone" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleFileDrop(event)" class="border-2 border-dashed border-slate-700/80 hover:border-emerald-500/60 rounded-2xl p-6 text-center bg-surface-900/40 hover:bg-emerald-500/5 transition-all cursor-pointer" onclick="document.getElementById('csv-file-input').click()">
+          <div class="flex flex-col items-center justify-center space-y-2">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center">
+              <i data-lucide="file-spreadsheet" class="w-6 h-6"></i>
+            </div>
+            <h4 class="font-bold text-sm text-white font-display">Tarik & Lepas File CSV Prospek di Sini</h4>
+            <p class="text-xs text-slate-400 max-w-md">Mendukung file CSV Google Maps Scraper (otomatis memfilter resto tanpa nomor WhatsApp atau yang sudah punya website)</p>
+            <span class="text-[11px] text-emerald-400 font-semibold underline mt-1">atau klik untuk memilih file dari komputer</span>
+          </div>
+        </div>
+
+        <!-- Leads Search & Table -->
+        <div class="glass-card rounded-2xl overflow-hidden border border-slate-800">
+          <div class="p-4 border-b border-slate-800 bg-surface-900/60 flex items-center justify-between gap-4">
+            <div class="relative max-w-md flex-1">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input type="text" id="leads-search-input" oninput="searchLeads(this.value)" placeholder="Cari prospek berdasarkan nama, kategori, kota, alamat..." class="w-full bg-surface-950 border border-slate-800 rounded-xl pl-9 pr-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-brand-500">
+            </div>
+            <div class="text-xs text-slate-400 font-medium">
+              Total: <strong class="text-white" id="leads-table-count">0</strong> prospek
+            </div>
+          </div>
+
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-surface-900/90 text-slate-400 border-b border-slate-800 uppercase tracking-wider text-[10px]">
+                <tr>
+                  <th class="px-4 py-3.5 font-bold">Nama Resto / Bisnis</th>
+                  <th class="px-4 py-3.5 font-bold">Nomor WA</th>
+                  <th class="px-4 py-3.5 font-bold">Rating & Ulasan</th>
+                  <th class="px-4 py-3.5 font-bold">Kategori</th>
+                  <th class="px-4 py-3.5 font-bold">Alamat</th>
+                  <th class="px-4 py-3.5 font-bold text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="leads-table-body" class="divide-y divide-slate-800/60">
+                <tr>
+                  <td colspan="6" class="px-4 py-8 text-center text-slate-400">Memuat database prospek...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ================= 5. TAB: VECTRA SITES GALLERY ================= -->
+      <section id="tab-sites" class="hidden space-y-6">
+        
+        <div class="glass-card p-5 rounded-2xl flex items-center justify-between">
+          <div>
+            <h3 class="font-bold text-base text-white font-display">Galeri Website Preview di Vectra</h3>
+            <p class="text-xs text-slate-400 mt-0.5">Website yang dibuat otomatis oleh AI dengan copywriting & layout niche restoran</p>
+          </div>
+          <button onclick="fetchSitesGallery()" class="px-3 py-1.5 rounded-xl bg-surface-800 hover:bg-surface-750 text-xs font-semibold text-slate-300 flex items-center gap-1.5">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            <span>Refresh Galeri</span>
+          </button>
+        </div>
+
+        <div id="sites-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div class="col-span-full py-12 text-center text-slate-500">Memuat galeri website...</div>
+        </div>
+
+      </section>
+
+      <!-- ================= 6. TAB: WHATSAPP GATEWAY ================= -->
+      <section id="tab-whatsapp" class="hidden space-y-6">
+        
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Connection Status Card -->
+          <div class="glass-card p-6 rounded-2xl space-y-5">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-base text-white font-display">Status Koneksi WhatsApp</h3>
+              <span id="wa-connection-pill" class="px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                Disconnected
+              </span>
+            </div>
+
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Bot menggunakan koneksi Baileys Web Socket Multi-Device. Anda hanya perlu melakukan scan QR code <strong>satu kali</strong>, dan session akan tersimpan secara persisten.
+            </p>
+
+            <div class="p-4 rounded-xl bg-surface-850 border border-slate-800 space-y-3">
+              <h4 class="font-bold text-xs text-white">Cara Menghubungkan:</h4>
+              <ol class="text-xs text-slate-400 space-y-2 list-decimal list-inside">
+                <li>Buka aplikasi WhatsApp di HP Anda</li>
+                <li>Pilih Menu / Titik Tiga $\rightarrow$ <strong>Perangkat Tertaut</strong></li>
+                <li>Klik tombol <strong>Tautkan Perangkat</strong></li>
+                <li>Arahkan kamera HP ke QR Code di sebelah kanan</li>
+              </ol>
+            </div>
+
+            <div class="flex gap-3 pt-2">
+              <button onclick="triggerWaConnect()" class="flex-1 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-bold shadow-md shadow-brand-600/20 transition-all flex items-center justify-center gap-2">
+                <i data-lucide="qr-code" class="w-4 h-4"></i>
+                <span>Minta QR Code / Hubungkan</span>
+              </button>
+              <button onclick="triggerWaDisconnect()" class="px-4 py-2.5 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 text-rose-300 border border-rose-500/30 text-xs font-bold transition-all">
+                Putuskan
+              </button>
+            </div>
+          </div>
+
+          <!-- QR Code Display Box -->
+          <div class="glass-card p-6 rounded-2xl flex flex-col items-center justify-center text-center space-y-4">
+            <h4 class="font-bold text-sm text-white font-display">Live QR Code Scanner</h4>
+            
+            <div id="wa-qr-container" class="w-64 h-64 bg-surface-950 rounded-2xl border border-slate-800 p-4 flex items-center justify-center">
+              <div class="text-slate-500 text-xs text-center space-y-2">
+                <i data-lucide="smartphone" class="w-8 h-8 mx-auto text-slate-600"></i>
+                <p>Klik tombol <strong>"Minta QR Code"</strong> untuk memunculkan kode login</p>
+              </div>
+            </div>
+
+            <p id="wa-qr-status-msg" class="text-xs text-slate-400">Siap untuk memindai.</p>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ================= 7. TAB: SETTINGS ================= -->
+      <section id="tab-settings" class="hidden space-y-6">
+        
+        <div class="glass-card p-6 rounded-2xl max-w-3xl space-y-6">
+          <div>
+            <h3 class="font-bold text-base text-white font-display">Konfigurasi Bot & Pipeline</h3>
+            <p class="text-xs text-slate-400 mt-0.5">Sesuaikan parameter batas harian, nama pengirim, dan jeda natural</p>
+          </div>
+
+          <form id="settings-form" onsubmit="saveConfig(event)" class="space-y-4 text-xs">
+            
+            <!-- Dry Run Toggle -->
+            <div class="p-4 rounded-xl bg-surface-850 border border-slate-800 flex items-center justify-between">
+              <div>
+                <h4 class="font-bold text-white text-sm">Mode Simulasi (Dry Run)</h4>
+                <p class="text-slate-400 text-[11px]">Jika aktif, bot tidak akan mengirim WA asli (hanya simulasi log & generate web)</p>
+              </div>
+              <label class="relative inline-flex items-center cursor-pointer">
+                <input type="checkbox" id="cfg-dry-run" class="sr-only peer">
+                <div class="w-11 h-6 bg-surface-950 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-brand-600"></div>
+              </label>
+            </div>
+
+            <!-- Sender Persona -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-slate-300 font-semibold mb-1.5">Nama Pengirim (Persona Sales)</label>
+                <input type="text" id="cfg-sender-name" class="w-full bg-surface-950 border border-slate-800 rounded-xl px-3.5 py-2 text-white focus:outline-none focus:border-brand-500">
+              </div>
+              <div>
+                <label class="block text-slate-300 font-semibold mb-1.5">Vectra Base URL</label>
+                <input type="text" id="cfg-vectra-url" class="w-full bg-surface-950 border border-slate-800 rounded-xl px-3.5 py-2 text-white focus:outline-none focus:border-brand-500">
+              </div>
+            </div>
+
+            <!-- Target Sesi -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-3 pt-2">
+              <div>
+                <label class="block text-slate-300 font-semibold mb-1.5">Maksimal / Hari</label>
+                <input type="number" id="cfg-max-daily" class="w-full bg-surface-950 border border-slate-800 rounded-xl px-3.5 py-2 text-white focus:outline-none focus:border-brand-500">
+              </div>
+              <div>
+                <label class="block text-slate-300 font-semibold mb-1.5">Target Sesi Pagi</label>
+                <input type="number" id="cfg-pagi-target" class="w-full bg-surface-950 border border-slate-800 rounded-xl px-3.5 py-2 text-white focus:outline-none focus:border-brand-500">
+              </div>
+              <div>
+                <label class="block text-slate-300 font-semibold mb-1.5">Target Sesi Siang</label>
+                <input type="number" id="cfg-siang-target" class="w-full bg-surface-950 border border-slate-800 rounded-xl px-3.5 py-2 text-white focus:outline-none focus:border-brand-500">
+              </div>
+              <div>
+                <label class="block text-slate-300 font-semibold mb-1.5">Target Sesi Malam</label>
+                <input type="number" id="cfg-malam-target" class="w-full bg-surface-950 border border-slate-800 rounded-xl px-3.5 py-2 text-white focus:outline-none focus:border-brand-500">
+              </div>
+            </div>
+
+            <!-- Delays -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+              <div>
+                <label class="block text-slate-300 font-semibold mb-1.5">Jeda Minimal (Detik)</label>
+                <input type="number" id="cfg-min-delay" class="w-full bg-surface-950 border border-slate-800 rounded-xl px-3.5 py-2 text-white focus:outline-none focus:border-brand-500">
+              </div>
+              <div>
+                <label class="block text-slate-300 font-semibold mb-1.5">Jeda Maksimal (Detik)</label>
+                <input type="number" id="cfg-max-delay" class="w-full bg-surface-950 border border-slate-800 rounded-xl px-3.5 py-2 text-white focus:outline-none focus:border-brand-500">
+              </div>
+            </div>
+
+            <div class="pt-4 flex justify-end">
+              <button type="submit" class="px-6 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-bold text-xs shadow-md shadow-brand-600/25 transition-all">
+                Simpan Konfigurasi
+              </button>
+            </div>
+
+          </form>
+
+          <!-- Danger Zone: Reset Database -->
+          <div class="pt-6 border-t border-slate-800 space-y-3">
+            <h4 class="font-bold text-sm text-rose-400 font-display flex items-center gap-2">
+              <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+              Zona Berbahaya (Danger Zone)
+            </h4>
+            <div class="p-4 rounded-xl bg-rose-500/5 border border-rose-500/20 flex items-center justify-between">
+              <div>
+                <div class="font-bold text-white text-xs">Reset Seluruh Database</div>
+                <p class="text-slate-400 text-[11px]">Menghapus semua data prospek, antrian, riwayat chat CRM, dan log harian</p>
+              </div>
+              <button onclick="confirmResetDatabase()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs shadow-md shadow-rose-600/25 transition-all">
+                Reset Semua Data
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ================= MODALS ================= -->
+
+  <!-- 1. MODAL: PREVIEW VECTRA WEBSITE -->
+  <div id="modal-site-preview" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-surface-900 border border-slate-800 rounded-2xl w-full max-w-5xl h-[85vh] flex flex-col overflow-hidden shadow-2xl">
+      <!-- Modal Header -->
+      <div class="h-14 px-6 border-b border-slate-800 flex items-center justify-between bg-surface-850">
+        <div class="flex items-center gap-3">
+          <span class="w-3 h-3 rounded-full bg-emerald-400"></span>
+          <h4 id="preview-modal-title" class="font-bold text-sm text-white">Preview Website Resto</h4>
+        </div>
+        <div class="flex items-center gap-3">
+          <a id="preview-modal-ext-link" href="#" target="_blank" class="px-3 py-1 rounded-lg bg-surface-800 hover:bg-surface-750 text-indigo-300 text-xs font-semibold flex items-center gap-1.5">
+            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+            <span>Buka Tab Baru</span>
+          </a>
+          <button onclick="closeSitePreviewModal()" class="text-slate-400 hover:text-white p-1">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+      <!-- Modal Iframe -->
+      <div class="flex-1 bg-surface-950 p-2">
+        <iframe id="preview-modal-iframe" src="" class="w-full h-full rounded-xl border border-slate-800/80 bg-white"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. MODAL: ADD PROSPECT LEAD -->
+  <div id="modal-add-lead" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-surface-900 border border-slate-800 rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl">
+      <div class="h-14 px-6 border-b border-slate-800 flex items-center justify-between bg-surface-850">
+        <h4 class="font-bold text-sm text-white">Tambah Prospek Baru</h4>
+        <button onclick="closeAddLeadModal()" class="text-slate-400 hover:text-white p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form onsubmit="submitNewLead(event)" class="p-6 space-y-4 text-xs">
+        <div>
+          <label class="block text-slate-300 font-semibold mb-1">Nama Restoran / Bisnis *</label>
+          <input type="text" id="lead-form-name" required placeholder="Contoh: RM Padang Sederhana" class="w-full bg-surface-950 border border-slate-800 rounded-xl px-3.5 py-2 text-white focus:outline-none focus:border-brand-500">
+        </div>
+        <div>
+          <label class="block text-slate-300 font-semibold mb-1">Nomor WhatsApp *</label>
+          <input type="text" id="lead-form-phone" required placeholder="081234567890 atau 6281234567890" class="w-full bg-surface-950 border border-slate-800 rounded-xl px-3.5 py-2 text-white focus:outline-none focus:border-brand-500">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-slate-300 font-semibold mb-1">Rating Google Maps</label>
+            <input type="number" step="0.1" id="lead-form-rating" value="4.8" class="w-full bg-surface-950 border border-slate-800 rounded-xl px-3.5 py-2 text-white focus:outline-none focus:border-brand-500">
+          </div>
+          <div>
+            <label class="block text-slate-300 font-semibold mb-1">Jumlah Ulasan</label>
+            <input type="number" id="lead-form-reviews" value="50" class="w-full bg-surface-950 border border-slate-800 rounded-xl px-3.5 py-2 text-white focus:outline-none focus:border-brand-500">
+          </div>
+        </div>
+        <div>
+          <label class="block text-slate-300 font-semibold mb-1">Kategori Usaha</label>
+          <input type="text" id="lead-form-category" placeholder="Restoran, Kafe, Street Food..." class="w-full bg-surface-950 border border-slate-800 rounded-xl px-3.5 py-2 text-white focus:outline-none focus:border-brand-500">
+        </div>
+        <div>
+          <label class="block text-slate-300 font-semibold mb-1">Alamat Singkat</label>
+          <input type="text" id="lead-form-address" placeholder="Wangon, Banyumas" class="w-full bg-surface-950 border border-slate-800 rounded-xl px-3.5 py-2 text-white focus:outline-none focus:border-brand-500">
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeAddLeadModal()" class="px-4 py-2 rounded-xl bg-surface-800 text-slate-300 text-xs font-semibold">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-bold shadow-md shadow-brand-600/20">Simpan & Masuk Antrian</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3. MODAL: QUICK BATCH TRIGGER -->
+  <div id="modal-quick-batch" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-surface-900 border border-slate-800 rounded-2xl w-full max-w-sm overflow-hidden shadow-2xl p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h4 class="font-bold text-sm text-white font-display">Pilih Sesi Pengiriman</h4>
+        <button onclick="toggleQuickBatchModal()" class="text-slate-400 hover:text-white p-1">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-400">Pilih sesi pengiriman batch yang ingin langsung dieksekusi sekarang:</p>
+      <div class="space-y-2 pt-1">
+        <button onclick="triggerBatchSession('pagi'); toggleQuickBatchModal();" class="w-full p-3 rounded-xl bg-surface-850 hover:bg-surface-800 border border-amber-500/30 text-amber-300 text-xs font-bold text-left flex items-center justify-between">
+          <span>🌅 Eksekusi Sesi Pagi (3 Pesan)</span>
+          <i data-lucide="chevron-right" class="w-4 h-4"></i>
+        </button>
+        <button onclick="triggerBatchSession('siang'); toggleQuickBatchModal();" class="w-full p-3 rounded-xl bg-surface-850 hover:bg-surface-800 border border-blue-500/30 text-blue-300 text-xs font-bold text-left flex items-center justify-between">
+          <span>☀️ Eksekusi Sesi Siang (4 Pesan)</span>
+          <i data-lucide="chevron-right" class="w-4 h-4"></i>
+        </button>
+        <button onclick="triggerBatchSession('malam'); toggleQuickBatchModal();" class="w-full p-3 rounded-xl bg-surface-850 hover:bg-surface-800 border border-purple-500/30 text-purple-300 text-xs font-bold text-left flex items-center justify-between">
+          <span>🌙 Eksekusi Sesi Malam (3 Pesan)</span>
+          <i data-lucide="chevron-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toast-container" class="fixed bottom-6 right-6 z-50 space-y-2 pointer-events-none"></div>
+
+  <!-- ================= DASHBOARD CLIENT LOGIC ================= -->
+  <script>
+    // State Store
+    let state = {
+      stats: {},
+      today: {},
+      queue: [],
+      filteredQueue: [],
+      leads: [],
+      filteredLeads: [],
+      conversations: [],
+      filteredConversations: [],
+      selectedPhone: null,
+      sites: [],
+      config: {},
+      currentTab: 'overview',
+      statusFilter: 'ALL',
+    };
+
+    // ──────────────── TAB SWITCHING ────────────────
+    function switchTab(tabId) {
+      state.currentTab = tabId;
+      
+      // Update navigation active states
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.classList.remove('text-white', 'bg-brand-600', 'shadow-md', 'shadow-brand-600/20');
+        btn.classList.add('text-slate-400');
+      });
+      const activeNav = document.getElementById(`nav-${tabId}`);
+      if (activeNav) {
+        activeNav.classList.remove('text-slate-400');
+        activeNav.classList.add('text-white', 'bg-brand-600', 'shadow-md', 'shadow-brand-600/20');
+      }
+
+      // Show tab section
+      const sections = ['overview', 'queue', 'inbox', 'leads', 'sites', 'whatsapp', 'settings'];
+      sections.forEach(s => {
+        const el = document.getElementById(`tab-${s}`);
+        if (el) el.classList.toggle('hidden', s !== tabId);
+      });
+
+      // Update Page Title
+      const titles = {
+        overview: 'Dashboard Overview',
+        queue: 'Pipeline & Antrian Prospek',
+        inbox: 'AI Marketing CRM & Live Inbox',
+        leads: 'Database Prospek Google Maps',
+        sites: 'Galeri Website Vectra AI',
+        whatsapp: 'WhatsApp Gateway & QR Scanner',
+        settings: 'Konfigurasi Bot Daemon',
+      };
+      document.getElementById('page-title').innerText = titles[tabId] || 'Dashboard';
+
+      // Refresh specific tab data
+      if (tabId === 'queue') fetchQueue();
+      if (tabId === 'inbox') fetchConversations();
+      if (tabId === 'leads') fetchLeads();
+      if (tabId === 'sites') fetchSitesGallery();
+      if (tabId === 'whatsapp') fetchWhatsAppStatus();
+      if (tabId === 'settings') fetchConfig();
+    }
+
+    // ──────────────── API CALLS & DATA FETCHING ────────────────
+    async function fetchInitialData() {
+      try {
+        const res = await fetch('/api/stats');
+        const json = await res.json();
+        if (json.success) {
+          state.stats = json.data;
+          state.today = json.data.today || {};
+          renderStatsOverview();
+        }
+      } catch (err) {
+        console.error('Error fetching stats:', err);
+      }
+      fetchQueue();
+      fetchConversations();
+      fetchLeads();
+    }
+
+    async function fetchQueue() {
+      try {
+        const res = await fetch('/api/queue');
+        const json = await res.json();
+        if (json.success) {
+          state.queue = json.data || [];
+          applyQueueFilters();
+        }
+      } catch (err) {
+        console.error('Error fetching queue:', err);
+      }
+    }
+
+    async function fetchConversations() {
+      try {
+        const res = await fetch('/api/conversations');
+        const json = await res.json();
+        if (json.success) {
+          state.conversations = json.data || [];
+          renderConversationsList();
+          if (state.selectedPhone) {
+            renderChatTimeline(state.selectedPhone);
+          }
+        }
+      } catch (err) {
+        console.error('Error fetching conversations:', err);
+      }
+    }
+
+    async function fetchLeads() {
+      try {
+        const res = await fetch('/api/leads');
+        const json = await res.json();
+        if (json.success) {
+          state.leads = json.data || [];
+          renderLeadsTable(state.leads);
+          document.getElementById('badge-leads-count').innerText = state.leads.length;
+        }
+      } catch (err) {
+        console.error('Error fetching leads:', err);
+      }
+    }
+
+    async function fetchSitesGallery() {
+      try {
+        const res = await fetch('/api/sites');
+        const json = await res.json();
+        if (json.success) {
+          state.sites = json.data || [];
+          renderSitesGrid(state.sites);
+        }
+      } catch (err) {
+        console.error('Error fetching sites:', err);
+      }
+    }
+
+    async function fetchWhatsAppStatus() {
+      try {
+        const res = await fetch('/api/wa/status');
+        const json = await res.json();
+        if (json.success) {
+          renderWhatsAppGateway(json.data);
+        }
+      } catch (err) {
+        console.error('Error fetching WA status:', err);
+      }
+    }
+
+    async function fetchConfig() {
+      try {
+        const res = await fetch('/api/config');
+        const json = await res.json();
+        if (json.success) {
+          state.config = json.data;
+          renderConfigForm(json.data);
+        }
+      } catch (err) {
+        console.error('Error fetching config:', err);
+      }
+    }
+
+    // ──────────────── RENDER FUNCTIONS ────────────────
+    function renderStatsOverview() {
+      const stats = state.stats || {};
+      const today = state.today || {};
+
+      // KPI cards
+      document.getElementById('kpi-total-leads').innerText = stats.totalLeads || 0;
+      document.getElementById('kpi-pending-count').innerText = stats.pendingCount || 0;
+      document.getElementById('kpi-ready-count').innerText = stats.readyCount || 0;
+      document.getElementById('kpi-today-sent').innerText = today.totalSent || 0;
+      document.getElementById('kpi-today-max').innerText = `/ ${stats.maxDailyMessages || 10}`;
+      document.getElementById('kpi-today-remaining').innerText = stats.todayRemaining || 0;
+
+      // Sidebar badges
+      document.getElementById('badge-queue-count').innerText = stats.pendingCount || 0;
+      document.getElementById('badge-convo-count').innerText = stats.activeConversations || 0;
+      document.getElementById('sidebar-quota-text').innerText = `${today.totalSent || 0}/${stats.maxDailyMessages || 10}`;
+      
+      const quotaPercent = Math.min(100, Math.round(((today.totalSent || 0) / (stats.maxDailyMessages || 10)) * 100));
+      document.getElementById('sidebar-quota-bar').style.width = `${quotaPercent}%`;
+
+      // Sesi cards
+      const pagiTarget = stats.pagiTargetCount || 3;
+      const siangTarget = stats.siangTargetCount || 4;
+      const malamTarget = stats.malamTargetCount || 3;
+
+      document.getElementById('sesi-pagi-target').innerText = pagiTarget;
+      document.getElementById('sesi-siang-target').innerText = siangTarget;
+      document.getElementById('sesi-malam-target').innerText = malamTarget;
+
+      document.getElementById('sesi-pagi-count').innerText = `${today.pagiCount || 0}/${pagiTarget}`;
+      document.getElementById('sesi-siang-count').innerText = `${today.siangCount || 0}/${siangTarget}`;
+      document.getElementById('sesi-malam-count').innerText = `${today.malamCount || 0}/${malamTarget}`;
+
+      document.getElementById('sesi-pagi-bar').style.width = `${Math.min(100, ((today.pagiCount || 0) / pagiTarget) * 100)}%`;
+      document.getElementById('sesi-siang-bar').style.width = `${Math.min(100, ((today.siangCount || 0) / siangTarget) * 100)}%`;
+      document.getElementById('sesi-malam-bar').style.width = `${Math.min(100, ((today.malamCount || 0) / malamTarget) * 100)}%`;
+
+      // WA Status Badge
+      const isConnected = stats.waConnected;
+      const isConnecting = stats.waConnecting;
+      const waBadge = document.getElementById('sidebar-wa-badge');
+      const waDot = document.getElementById('badge-wa-status-dot');
+
+      if (isConnected) {
+        waBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-400 flex items-center gap-1.5';
+        waBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Connected';
+        waDot.className = 'ml-auto w-2.5 h-2.5 rounded-full bg-emerald-400 glow-dot';
+      } else if (isConnecting) {
+        waBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-500/20 text-blue-400 flex items-center gap-1.5';
+        waBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-blue-400 animate-ping"></span> Connecting';
+        waDot.className = 'ml-auto w-2.5 h-2.5 rounded-full bg-blue-400 glow-dot animate-pulse';
+      } else {
+        waBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-400 flex items-center gap-1.5';
+        waBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Disconnected';
+        waDot.className = 'ml-auto w-2.5 h-2.5 rounded-full bg-amber-500 glow-dot';
+      }
+
+      // Funnel mini counts
+      const convos = state.conversations || [];
+      document.getElementById('funnel-s1-count').innerText = convos.filter(c => c.stage === 'STAGE_1_COLD_OUTREACH').length;
+      document.getElementById('funnel-s2-count').innerText = convos.filter(c => c.stage === 'STAGE_2_PREVIEW_SENT').length;
+      document.getElementById('funnel-s4-count').innerText = convos.filter(c => c.stage === 'STAGE_4_NEED_MEASURED').length;
+      document.getElementById('funnel-s5-count').innerText = convos.filter(c => c.stage === 'STAGE_5_CLOSING_PITCHED' || c.stage === 'STAGE_CLOSED_WON').length;
+    }
+
+    // ──────────────── QUEUE TABLE RENDERING ────────────────
+    function filterQueue(status) {
+      state.statusFilter = status;
+      document.querySelectorAll('.queue-filter-btn').forEach(btn => {
+        const isMatch = btn.dataset.status === status;
+        btn.className = `queue-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+          isMatch ? 'bg-brand-600 text-white' : 'text-slate-400 hover:text-white'
+        }`;
+      });
+      applyQueueFilters();
+    }
+
+    function searchQueue(query) {
+      applyQueueFilters(query);
+    }
+
+    function applyQueueFilters(searchQuery = '') {
+      let list = state.queue;
+      if (state.statusFilter !== 'ALL') {
+        list = list.filter(item => item.status === state.statusFilter);
+      }
+      const q = (searchQuery || document.getElementById('queue-search-input')?.value || '').toLowerCase().trim();
+      if (q) {
+        list = list.filter(item => 
+          item.lead.name.toLowerCase().includes(q) ||
+          item.lead.cleanPhone.includes(q) ||
+          (item.siteSlug && item.siteSlug.toLowerCase().includes(q))
+        );
+      }
+      renderQueueTable(list);
+    }
+
+    function renderQueueTable(items) {
+      const tbody = document.getElementById('queue-table-body');
+      if (!items || items.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-8 text-center text-slate-400">Tidak ada antrian pada filter ini.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = items.map(item => {
+        const statusColors = {
+          PENDING: 'bg-amber-500/10 text-amber-400 border-amber-500/20',
+          GENERATING: 'bg-blue-500/10 text-blue-400 border-blue-500/20 animate-pulse',
+          SITE_READY: 'bg-indigo-500/10 text-indigo-400 border-indigo-500/20',
+          SENT: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
+          FAILED: 'bg-rose-500/10 text-rose-400 border-rose-500/20',
+        };
+        const statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${statusColors[item.status] || 'bg-slate-800 text-slate-300'}">${item.status}</span>`;
+
+        const previewButton = item.siteUrl ? `
+          <button onclick="openSitePreviewModal('${item.lead.name}', '${item.siteUrl}')" class="px-2.5 py-1 rounded-lg bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-300 text-xs font-semibold flex items-center gap-1.5 transition-all">
+            <i data-lucide="globe" class="w-3.5 h-3.5"></i>
+            <span>Preview</span>
+          </button>
+        ` : `<span class="text-slate-500 text-[11px]">-</span>`;
+
+        return `
+          <tr class="hover:bg-surface-850/60 transition-colors">
+            <td class="px-4 py-3">
+              <div class="font-bold text-white">${item.lead.name}</div>
+              <div class="text-[11px] text-slate-400 flex items-center gap-1.5 mt-0.5">
+                <span class="text-amber-400">⭐ ${item.lead.rating || 4.8}</span>
+                <span>(${item.lead.reviews || 0} ulasan)</span>
+                <span>•</span>
+                <span>${item.lead.mainCategory || 'Restoran'}</span>
+              </div>
+            </td>
+            <td class="px-4 py-3">
+              <div class="font-mono text-slate-300">+${item.lead.cleanPhone}</div>
+            </td>
+            <td class="px-4 py-3">
+              <span class="px-2 py-0.5 rounded-md bg-surface-800 text-slate-300 text-[11px] font-mono">${item.templateId || 'elegant'}</span>
+            </td>
+            <td class="px-4 py-3">${statusBadge}</td>
+            <td class="px-4 py-3">${previewButton}</td>
+            <td class="px-4 py-3 text-right">
+              <div class="flex items-center justify-end gap-1.5">
+                <button onclick="processSingleQueueItem('${item.id}')" title="Proses Sekarang" class="p-1.5 rounded-lg bg-surface-800 hover:bg-brand-600 text-slate-300 hover:text-white transition-all">
+                  <i data-lucide="play" class="w-3.5 h-3.5"></i>
+                </button>
+                <button onclick="dryRunQueueItem('${item.id}')" title="Dry Run (Simulasi)" class="p-1.5 rounded-lg bg-surface-800 hover:bg-amber-600 text-slate-300 hover:text-white transition-all">
+                  <i data-lucide="flask-conical" class="w-3.5 h-3.5"></i>
+                </button>
+                ${item.status === 'FAILED' ? `
+                <button onclick="retryQueueItem('${item.id}')" title="Reset / Retry" class="p-1.5 rounded-lg bg-surface-800 hover:bg-indigo-600 text-slate-300 hover:text-white transition-all">
+                  <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                </button>` : ''}
+                <button onclick="deleteQueueItemApi('${item.id}')" title="Hapus dari antrian" class="p-1.5 rounded-lg bg-surface-800 hover:bg-rose-600 text-slate-400 hover:text-white transition-all">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    // ──────────────── CRM CONVERSATION RENDERING ────────────────
+    function renderConversationsList() {
+      const container = document.getElementById('convo-list-container');
+      const convos = state.conversations;
+
+      document.getElementById('convo-list-badge').innerText = convos.length;
+
+      if (!convos || convos.length === 0) {
+        container.innerHTML = `<div class="p-6 text-center text-slate-500 text-xs">Belum ada percakapan aktif.</div>`;
+        return;
+      }
+
+      container.innerHTML = convos.map(c => {
+        const lastMsg = c.messages[c.messages.length - 1];
+        const isSelected = state.selectedPhone === c.cleanPhone;
+        
+        const stageBadges = {
+          STAGE_1_COLD_OUTREACH: '<span class="text-[10px] text-indigo-400 font-bold">Stage 1</span>',
+          STAGE_2_PREVIEW_SENT: '<span class="text-[10px] text-blue-400 font-bold">Stage 2</span>',
+          STAGE_4_NEED_MEASURED: '<span class="text-[10px] text-amber-400 font-bold">Stage 4</span>',
+          STAGE_5_CLOSING_PITCHED: '<span class="text-[10px] text-purple-400 font-bold">Stage 5 Closing</span>',
+          STAGE_CLOSED_WON: '<span class="text-[10px] text-emerald-400 font-bold">🎉 Won</span>',
+          STAGE_CLOSED_LOST: '<span class="text-[10px] text-rose-400 font-bold">❌ Lost</span>',
+        };
+
+        return `
+          <div onclick="selectConversation('${c.cleanPhone}')" class="p-3.5 hover:bg-surface-850/80 cursor-pointer transition-all ${isSelected ? 'bg-surface-850 border-l-4 border-brand-500' : ''}">
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-bold text-xs text-white truncate max-w-[150px]">${c.leadName}</span>
+              ${stageBadges[c.stage] || ''}
+            </div>
+            <div class="text-[11px] text-slate-400 truncate">
+              ${lastMsg ? (lastMsg.fromMe ? 'Bot: ' : 'Owner: ') + lastMsg.text : 'Belum ada pesan'}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectConversation(phone) {
+      state.selectedPhone = phone;
+      renderConversationsList();
+      renderChatTimeline(phone);
+    }
+
+    function renderChatTimeline(phone) {
+      const convo = state.conversations.find(c => c.cleanPhone === phone);
+      if (!convo) return;
+
+      document.getElementById('chat-lead-name').innerText = convo.leadName;
+      document.getElementById('chat-lead-phone').innerText = `+${convo.cleanPhone}`;
+      document.getElementById('chat-lead-avatar').innerText = convo.leadName.charAt(0).toUpperCase();
+
+      document.getElementById('chat-header-actions').style.display = 'flex';
+      document.getElementById('chat-controls-wrapper').style.display = 'block';
+
+      const siteLink = document.getElementById('chat-site-link');
+      if (convo.siteUrl) {
+        siteLink.href = convo.siteUrl;
+        siteLink.style.display = 'flex';
+      } else {
+        siteLink.style.display = 'none';
+      }
+
+      document.getElementById('chat-stage-select').value = convo.stage;
+
+      const container = document.getElementById('chat-messages-container');
+      container.innerHTML = convo.messages.map(m => {
+        const isBot = m.fromMe;
+        const timeStr = new Date(m.timestamp).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+
+        return `
+          <div class="flex flex-col ${isBot ? 'items-end' : 'items-start'}">
+            <div class="max-w-[75%] p-3.5 rounded-2xl text-xs leading-relaxed shadow-md ${isBot ? 'chat-bubble-bot text-slate-100 rounded-tr-none' : 'chat-bubble-user text-white rounded-tl-none'}">
+              <div class="whitespace-pre-line">${escapeHtml(m.text)}</div>
+              <div class="text-[10px] text-slate-400/80 text-right mt-1.5 flex items-center justify-end gap-1">
+                <span>${timeStr}</span>
+                ${isBot ? '<i data-lucide="check-check" class="w-3 h-3 text-indigo-400"></i>' : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function fillSimulateInput(text) {
+      document.getElementById('chat-sim-input').value = text;
+      document.getElementById('chat-sim-input').focus();
+    }
+
+    async function submitSimulateCustomerReply() {
+      const input = document.getElementById('chat-sim-input');
+      const text = input.value.trim();
+      if (!text || !state.selectedPhone) return;
+
+      showToast('Memproses simulasi respon AI...', 'info');
+      input.value = '';
+
+      try {
+        const res = await fetch(`/api/conversations/${state.selectedPhone}/simulate`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: text }),
+        });
+        const json = await res.json();
+        if (json.success) {
+          showToast('AI Marketing berhasil merespon!', 'success');
+          fetchConversations();
+        } else {
+          showToast(json.message || 'Gagal simulasi balasan', 'error');
+        }
+      } catch (err) {
+        showToast('Error koneksi ke server', 'error');
+      }
+    }
+
+    async function submitManualBotMessage() {
+      const input = document.getElementById('chat-sim-input');
+      const text = input.value.trim();
+      if (!text || !state.selectedPhone) return;
+
+      showToast('Mengirim pesan...', 'info');
+      input.value = '';
+
+      try {
+        const res = await fetch(`/api/conversations/${state.selectedPhone}/send`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text }),
+        });
+        const json = await res.json();
+        if (json.success) {
+          showToast('Pesan berhasil terkirim!', 'success');
+          fetchConversations();
+        } else {
+          showToast(json.message || 'Gagal mengirim pesan', 'error');
+        }
+      } catch (err) {
+        showToast('Error koneksi ke server', 'error');
+      }
+    }
+
+    async function updateSelectedConversationStage(stage) {
+      if (!state.selectedPhone) return;
+      try {
+        const res = await fetch(`/api/conversations/${state.selectedPhone}/stage`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ stage }),
+        });
+        const json = await res.json();
+        if (json.success) {
+          showToast(`Stage diubah: ${stage}`, 'success');
+          fetchConversations();
+        }
+      } catch (err) {}
+    }
+
+    // ──────────────── LEADS TABLE & CSV IMPORT ────────────────
+    function renderLeadsTable(leads) {
+      const tbody = document.getElementById('leads-table-body');
+      const countEl = document.getElementById('leads-table-count');
+      if (countEl) countEl.innerText = leads ? leads.length : 0;
+
+      if (!leads || leads.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-8 text-center text-slate-400">Belum ada data prospek. Silakan import CSV.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = leads.slice(0, 100).map(l => `
+        <tr class="hover:bg-surface-850/60 transition-colors">
+          <td class="px-4 py-3 font-bold text-white">${l.name}</td>
+          <td class="px-4 py-3 font-mono text-slate-300">+${l.cleanPhone}</td>
+          <td class="px-4 py-3">
+            <span class="text-amber-400">⭐ ${l.rating || 4.8}</span>
+            <span class="text-slate-400 text-[11px]">(${l.reviews || 0})</span>
+          </td>
+          <td class="px-4 py-3 text-slate-300">${l.mainCategory || 'Restoran'}</td>
+          <td class="px-4 py-3 text-slate-400 max-w-xs truncate">${l.address || '-'}</td>
+          <td class="px-4 py-3 text-right">
+            <a href="https://wa.me/${l.cleanPhone}" target="_blank" class="px-2.5 py-1 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 text-xs font-semibold inline-flex items-center gap-1">
+              <i data-lucide="message-circle" class="w-3 h-3"></i>
+              <span>WA</span>
+            </a>
+          </td>
+        </tr>
+      `).join('');
+
+      lucide.createIcons();
+    }
+
+    function searchLeads(query) {
+      const q = (query || '').toLowerCase().trim();
+      if (!q) {
+        renderLeadsTable(state.leads);
+        return;
+      }
+      const filtered = state.leads.filter(l => 
+        l.name.toLowerCase().includes(q) ||
+        l.cleanPhone.includes(q) ||
+        (l.address && l.address.toLowerCase().includes(q)) ||
+        (l.mainCategory && l.mainCategory.toLowerCase().includes(q))
+      );
+      renderLeadsTable(filtered);
+    }
+
+    function handleDragOver(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      const dropzone = document.getElementById('csv-dropzone');
+      if (dropzone) {
+        dropzone.classList.add('border-emerald-500', 'bg-emerald-500/10');
+      }
+    }
+
+    function handleDragLeave(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      const dropzone = document.getElementById('csv-dropzone');
+      if (dropzone) {
+        dropzone.classList.remove('border-emerald-500', 'bg-emerald-500/10');
+      }
+    }
+
+    function handleFileDrop(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      const dropzone = document.getElementById('csv-dropzone');
+      if (dropzone) {
+        dropzone.classList.remove('border-emerald-500', 'bg-emerald-500/10');
+      }
+      if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+        handleCsvFileUpload(e.dataTransfer.files[0]);
+      }
+    }
+
+    async function handleCsvFileUpload(file) {
+      if (!file) return;
+      showToast(`Mengupload dan memproses ${file.name}...`, 'info');
+
+      const formData = new FormData();
+      formData.append('file', file);
+
+      try {
+        const res = await fetch('/api/leads/import-csv', {
+          method: 'POST',
+          body: formData,
+        });
+        const json = await res.json();
+        if (json.success) {
+          showToast(`Berhasil import ${json.count?.imported || ''} prospek baru!`, 'success');
+          fetchInitialData();
+        } else {
+          showToast(json.message || 'Gagal import CSV', 'error');
+        }
+      } catch (err) {
+        showToast('Error uploading CSV', 'error');
+      }
+    }
+
+    async function importDefaultWangonCsv() {
+      showToast('Memulai import CSV Wangon default...', 'info');
+      try {
+        const res = await fetch('/api/leads/import-csv', { method: 'POST' });
+        const json = await res.json();
+        if (json.success) {
+          showToast(`Berhasil import ${json.count?.imported || 0} prospek Wangon!`, 'success');
+          fetchInitialData();
+        } else {
+          showToast(json.message || 'Gagal import', 'error');
+        }
+      } catch (err) {
+        showToast('Error importing default CSV', 'error');
+      }
+    }
+
+    async function confirmClearAllLeads() {
+      if (!confirm('⚠️ PERINGATAN: Yakin ingin menghapus SEMUA data prospek dan antrian? Tindakan ini tidak bisa dibatalkan.')) return;
+      showToast('Menghapus semua data prospek & antrian...', 'info');
+      try {
+        const res = await fetch('/api/leads/clear-all', { method: 'POST' });
+        const json = await res.json();
+        if (json.success) {
+          showToast(json.message, 'success');
+          fetchInitialData();
+        } else {
+          showToast(json.message || 'Gagal menghapus', 'error');
+        }
+      } catch (err) {
+        showToast('Error koneksi ke server', 'error');
+      }
+    }
+
+    async function confirmClearAllQueue() {
+      if (!confirm('Yakin ingin mengosongkan SEMUA antrian prospek?')) return;
+      showToast('Mengosongkan antrian...', 'info');
+      try {
+        const res = await fetch('/api/queue/clear-all', { method: 'POST' });
+        const json = await res.json();
+        if (json.success) {
+          showToast(json.message, 'success');
+          fetchInitialData();
+        } else {
+          showToast(json.message || 'Gagal mengosongkan antrian', 'error');
+        }
+      } catch (err) {
+        showToast('Error koneksi ke server', 'error');
+      }
+    }
+
+    async function confirmResetDatabase() {
+      const input = prompt('Ketik "RESET" untuk mengonfirmasi penghapusan seluruh database (prospek, antrian, percakapan CRM, log):');
+      if (input !== 'RESET') return;
+      showToast('Mereset seluruh database...', 'info');
+      try {
+        const res = await fetch('/api/database/reset', { method: 'POST' });
+        const json = await res.json();
+        if (json.success) {
+          showToast(json.message, 'success');
+          state.selectedPhone = null;
+          fetchInitialData();
+        } else {
+          showToast(json.message || 'Gagal reset database', 'error');
+        }
+      } catch (err) {
+        showToast('Error reset database', 'error');
+      }
+    }
+
+
+    // ──────────────── VECTRA SITES GALLERY ────────────────
+    function renderSitesGrid(sites) {
+      const grid = document.getElementById('sites-grid');
+      if (!sites || sites.length === 0) {
+        grid.innerHTML = `<div class="col-span-full py-12 text-center text-slate-500">Belum ada website yang dipublikasikan.</div>`;
+        return;
+      }
+
+      const templateBadges = {
+        cafe: 'bg-amber-500/20 text-amber-300 border-amber-500/30',
+        streetFood: 'bg-orange-500/20 text-orange-300 border-orange-500/30',
+        steak: 'bg-red-500/20 text-red-300 border-red-500/30',
+        pizza: 'bg-yellow-500/20 text-yellow-300 border-yellow-500/30',
+        darkLux: 'bg-purple-500/20 text-purple-300 border-purple-500/30',
+        elegant: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
+      };
+
+      grid.innerHTML = sites.map(s => `
+        <div class="glass-card glass-card-hover p-5 rounded-2xl space-y-4 flex flex-col justify-between">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${templateBadges[s.templateId] || 'bg-indigo-500/20 text-indigo-300'}">
+                Template: ${s.templateId}
+              </span>
+              <span class="text-[10px] text-slate-400 font-mono">/design/${s.slug}</span>
+            </div>
+            <h4 class="font-bold text-base text-white font-display">${s.name}</h4>
+          </div>
+
+          <div class="pt-3 border-t border-slate-800/80 flex items-center justify-between">
+            <button onclick="openSitePreviewModal('${s.name}', '${s.url}')" class="px-3 py-1.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-semibold flex items-center gap-1.5 transition-all">
+              <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+              <span>Live Preview</span>
+            </button>
+            <a href="${s.url}" target="_blank" class="p-2 rounded-xl bg-surface-800 hover:bg-surface-750 text-slate-300 hover:text-white transition-all" title="Buka Tab Baru">
+              <i data-lucide="external-link" class="w-4 h-4"></i>
+            </a>
+          </div>
+        </div>
+      `).join('');
+
+      lucide.createIcons();
+    }
+
+    // ──────────────── WHATSAPP GATEWAY ────────────────
+    function renderWhatsAppGateway(data) {
+      const pill = document.getElementById('wa-connection-pill');
+      const qrBox = document.getElementById('wa-qr-container');
+      const statusMsg = document.getElementById('wa-qr-status-msg');
+
+      if (data.isConnected) {
+        pill.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center gap-2';
+        pill.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400"></span> Connected & Active';
+        qrBox.innerHTML = `
+          <div class="text-emerald-400 text-center space-y-2">
+            <i data-lucide="check-circle-2" class="w-12 h-12 mx-auto"></i>
+            <p class="font-bold text-xs">WhatsApp Siap Digunakan</p>
+          </div>
+        `;
+        statusMsg.innerText = 'Bot terhubung dan siap mengirim & membalas pesan.';
+      } else if (data.qrDataUrl) {
+        pill.className = 'px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center gap-2';
+        pill.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span> Scan QR Code';
+        qrBox.innerHTML = `<img src="${data.qrDataUrl}" class="w-full h-full object-contain rounded-xl" alt="WA QR Code">`;
+        statusMsg.innerText = 'Silakan scan QR code di atas dari aplikasi WhatsApp.';
+      } else if (data.isConnecting) {
+        pill.className = 'px-3 py-1 rounded-full text-xs font-bold bg-blue-500/20 text-blue-400 border border-blue-500/30 flex items-center gap-2';
+        pill.innerHTML = '<span class="w-2 h-2 rounded-full bg-blue-400 animate-ping"></span> Menghubungkan...';
+        qrBox.innerHTML = `
+          <div class="text-blue-400 text-center space-y-2">
+            <i data-lucide="loader-2" class="w-8 h-8 mx-auto animate-spin"></i>
+            <p class="text-xs">Menginisialisasi socket...</p>
+          </div>
+        `;
+        statusMsg.innerText = 'Menunggu socket WhatsApp.';
+      } else {
+        pill.className = 'px-3 py-1 rounded-full text-xs font-bold bg-slate-800 text-slate-400 border border-slate-700 flex items-center gap-2';
+        pill.innerHTML = '<span class="w-2 h-2 rounded-full bg-slate-500"></span> Disconnected';
+        qrBox.innerHTML = `
+          <div class="text-slate-500 text-center space-y-2">
+            <i data-lucide="smartphone" class="w-8 h-8 mx-auto text-slate-600"></i>
+            <p class="text-xs">Klik "Minta QR Code" untuk mulai</p>
+          </div>
+        `;
+        statusMsg.innerText = 'WhatsApp belum terhubung.';
+      }
+
+      lucide.createIcons();
+    }
+
+    async function triggerWaConnect() {
+      showToast('Memulai koneksi WhatsApp...', 'info');
+      try {
+        const res = await fetch('/api/wa/connect', { method: 'POST' });
+        const json = await res.json();
+        showToast(json.message || 'Proses dimulai', 'info');
+      } catch (err) {
+        showToast('Gagal memicu koneksi WA', 'error');
+      }
+    }
+
+    async function triggerWaDisconnect() {
+      if (!confirm('Yakin ingin memutuskan koneksi WhatsApp?')) return;
+      showToast('Memutus koneksi WA...', 'info');
+      try {
+        const res = await fetch('/api/wa/disconnect', { method: 'POST' });
+        const json = await res.json();
+        showToast(json.message || 'Koneksi diputus', 'info');
+      } catch (err) {}
+    }
+
+    // ──────────────── CONFIGURATION ────────────────
+    function renderConfigForm(cfg) {
+      document.getElementById('cfg-dry-run').checked = cfg.dryRun;
+      document.getElementById('cfg-sender-name').value = cfg.senderName || 'Wahyu';
+      document.getElementById('cfg-vectra-url').value = cfg.vectraBaseUrl || 'http://localhost:3000';
+      document.getElementById('cfg-max-daily').value = cfg.maxDailyMessages || 10;
+      document.getElementById('cfg-pagi-target').value = cfg.pagiTargetCount || 3;
+      document.getElementById('cfg-siang-target').value = cfg.siangTargetCount || 4;
+      document.getElementById('cfg-malam-target').value = cfg.malamTargetCount || 3;
+      document.getElementById('cfg-min-delay').value = cfg.minDelaySeconds || 180;
+      document.getElementById('cfg-max-delay').value = cfg.maxDelaySeconds || 480;
+    }
+
+    async function saveConfig(e) {
+      e.preventDefault();
+      const payload = {
+        dryRun: document.getElementById('cfg-dry-run').checked,
+        senderName: document.getElementById('cfg-sender-name').value,
+        vectraBaseUrl: document.getElementById('cfg-vectra-url').value,
+        maxDailyMessages: document.getElementById('cfg-max-daily').value,
+        pagiTargetCount: document.getElementById('cfg-pagi-target').value,
+        siangTargetCount: document.getElementById('cfg-siang-target').value,
+        malamTargetCount: document.getElementById('cfg-malam-target').value,
+        minDelaySeconds: document.getElementById('cfg-min-delay').value,
+        maxDelaySeconds: document.getElementById('cfg-max-delay').value,
+      };
+
+      try {
+        const res = await fetch('/api/config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const json = await res.json();
+        if (json.success) {
+          showToast('Konfigurasi berhasil disimpan!', 'success');
+          fetchInitialData();
+        }
+      } catch (err) {
+        showToast('Gagal menyimpan konfigurasi', 'error');
+      }
+    }
+
+    // ──────────────── ACTIONS (BATCH & SINGLE) ────────────────
+    async function triggerBatchSession(session) {
+      showToast(`Memicu pengiriman batch sesi ${session.toUpperCase()}...`, 'info');
+      try {
+        const res = await fetch('/api/queue/process-batch', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ session }),
+        });
+        const json = await res.json();
+        if (json.success) {
+          showToast(json.message, 'success');
+        } else {
+          showToast(json.message || 'Gagal memicu batch', 'error');
+        }
+      } catch (err) {
+        showToast('Error memicu batch', 'error');
+      }
+    }
+
+    async function processSingleQueueItem(id) {
+      showToast('Memproses item antrian...', 'info');
+      try {
+        const res = await fetch(`/api/queue/${id}/process-single`, { method: 'POST' });
+        const json = await res.json();
+        showToast(json.message, 'info');
+      } catch (err) {
+        showToast('Error memproses item', 'error');
+      }
+    }
+
+    async function dryRunQueueItem(id) {
+      showToast('Menjalankan simulasi Dry Run...', 'info');
+      try {
+        const res = await fetch(`/api/queue/${id}/dry-run`, { method: 'POST' });
+        const json = await res.json();
+        if (json.success) {
+          showToast('Simulasi selesai!', 'success');
+          fetchInitialData();
+        } else {
+          showToast(json.message || 'Gagal simulasi', 'error');
+        }
+      } catch (err) {
+        showToast('Error dry run', 'error');
+      }
+    }
+
+    async function retryQueueItem(id) {
+      try {
+        const res = await fetch(`/api/queue/${id}/retry`, { method: 'POST' });
+        const json = await res.json();
+        if (json.success) {
+          showToast('Item berhasil direset ke Pending', 'success');
+          fetchQueue();
+        }
+      } catch (err) {}
+    }
+
+    async function deleteQueueItemApi(id) {
+      if (!confirm('Hapus item ini dari antrian?')) return;
+      try {
+        const res = await fetch(`/api/queue/${id}`, { method: 'DELETE' });
+        const json = await res.json();
+        if (json.success) {
+          showToast('Item dihapus', 'info');
+          fetchQueue();
+        }
+      } catch (err) {}
+    }
+
+    // ──────────────── MODALS CONTROL ────────────────
+    function openSitePreviewModal(title, url) {
+      document.getElementById('preview-modal-title').innerText = title;
+      document.getElementById('preview-modal-iframe').src = url;
+      document.getElementById('preview-modal-ext-link').href = url;
+      document.getElementById('modal-site-preview').classList.remove('hidden');
+    }
+
+    function closeSitePreviewModal() {
+      document.getElementById('modal-site-preview').classList.add('hidden');
+      document.getElementById('preview-modal-iframe').src = '';
+    }
+
+    function openAddLeadModal() {
+      document.getElementById('modal-add-lead').classList.remove('hidden');
+    }
+
+    function closeAddLeadModal() {
+      document.getElementById('modal-add-lead').classList.add('hidden');
+    }
+
+    function toggleQuickBatchModal() {
+      const m = document.getElementById('modal-quick-batch');
+      m.classList.toggle('hidden');
+    }
+
+    function openWaModal() {
+      switchTab('whatsapp');
+    }
+
+    async function submitNewLead(e) {
+      e.preventDefault();
+      const payload = {
+        name: document.getElementById('lead-form-name').value,
+        phone: document.getElementById('lead-form-phone').value,
+        rating: document.getElementById('lead-form-rating').value,
+        reviews: document.getElementById('lead-form-reviews').value,
+        mainCategory: document.getElementById('lead-form-category').value,
+        address: document.getElementById('lead-form-address').value,
+      };
+
+      try {
+        const res = await fetch('/api/leads', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const json = await res.json();
+        if (json.success) {
+          showToast(json.message, 'success');
+          closeAddLeadModal();
+          fetchInitialData();
+        } else {
+          showToast(json.message || 'Gagal menambah prospek', 'error');
+        }
+      } catch (err) {
+        showToast('Error koneksi ke server', 'error');
+      }
+    }
+
+    // ──────────────── REAL-TIME SSE LOGGING ────────────────
+    function appendLogToUi(log) {
+      const container = document.getElementById('logs-container');
+      const timeStr = new Date(log.timestamp).toLocaleTimeString('id-ID');
+      
+      const typeColors = {
+        info: 'text-indigo-400',
+        success: 'text-emerald-400',
+        warn: 'text-amber-400',
+        error: 'text-rose-400',
+        batch: 'text-purple-400 font-bold',
+      };
+
+      const el = document.createElement('div');
+      el.className = 'flex items-start gap-2 leading-relaxed';
+      el.innerHTML = `
+        <span class="text-slate-500 select-none">[${timeStr}]</span>
+        <span class="${typeColors[log.type] || 'text-slate-300'}">${escapeHtml(log.message)}</span>
+      `;
+      container.appendChild(el);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function clearUiLogs() {
+      document.getElementById('logs-container').innerHTML = '<div class="text-slate-500 italic">Log dibersihkan.</div>';
+    }
+
+    function connectSse() {
+      const evtSource = new EventSource('/api/events');
+
+      evtSource.addEventListener('init', (e) => {
+        const data = JSON.parse(e.data);
+        state.stats = data.stats;
+        state.today = data.today;
+        renderStatsOverview();
+        if (data.recentLogs) {
+          const container = document.getElementById('logs-container');
+          container.innerHTML = '';
+          data.recentLogs.forEach(appendLogToUi);
+        }
+      });
+
+      evtSource.addEventListener('log', (e) => {
+        const log = JSON.parse(e.data);
+        appendLogToUi(log);
+      });
+
+      evtSource.addEventListener('stats', (e) => {
+        const data = JSON.parse(e.data);
+        state.stats = data.stats;
+        state.today = data.today;
+        renderStatsOverview();
+        fetchQueue();
+        fetchConversations();
+      });
+
+      evtSource.addEventListener('wa_status', (e) => {
+        const data = JSON.parse(e.data);
+        renderWhatsAppGateway(data);
+      });
+
+      evtSource.onerror = () => {
+        document.getElementById('sse-indicator').className = 'flex items-center gap-1.5 text-xs text-amber-400 font-medium px-2.5 py-1 rounded-lg bg-amber-500/10 border border-amber-500/20';
+        document.getElementById('sse-indicator').innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span> <span>Reconnecting...</span>';
+      };
+
+      evtSource.onopen = () => {
+        document.getElementById('sse-indicator').className = 'flex items-center gap-1.5 text-xs text-emerald-400 font-medium px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/20';
+        document.getElementById('sse-indicator').innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400 glow-dot animate-pulse"></span> <span>Live Sync</span>';
+      };
+    }
+
+    // ──────────────── UTILITIES ────────────────
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      
+      const colors = {
+        info: 'bg-surface-850 border-brand-500/50 text-white',
+        success: 'bg-surface-850 border-emerald-500/50 text-emerald-300',
+        error: 'bg-surface-850 border-rose-500/50 text-rose-300',
+      };
+
+      toast.className = `p-3.5 rounded-xl border shadow-xl text-xs font-semibold flex items-center gap-2.5 transition-all duration-300 transform translate-y-4 opacity-0 pointer-events-auto ${colors[type] || colors.info}`;
+      toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.classList.remove('translate-y-4', 'opacity-0');
+      }, 10);
+
+      setTimeout(() => {
+        toast.classList.add('translate-y-4', 'opacity-0');
+        setTimeout(() => toast.remove(), 300);
+      }, 3500);
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // ──────────────── INIT ────────────────
+    window.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      fetchInitialData();
+      connectSse();
+    });
+  </script>
+</body>
+</html>
